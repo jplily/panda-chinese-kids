@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>パンダ先生の中国語発音アドベンチャー！🐼✨</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- 全画面お祝い紙吹雪キャンバス -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- アプリヘッダー -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="mascot-avatar" id="mascotCharacter" title="パンダ先生をクリックしてね！">🐼</div>
+        <div>
+          <h1 class="logo-title">中国語発音アドベンチャー！</h1>
+          <div class="logo-tagline">日本のお友達のためのカンフー発音教室 🇨🇳 🇯🇵</div>
+        </div>
+      </div>
+
+      <!-- ごほうびステータス（星と図鑑の進行度） -->
+      <div class="user-status-bar">
+        <div class="stat-pill star-pill" title="ガチャを回せる星の数">
+          <span class="icon">⭐</span>
+          <span class="count" id="headerStarCount">5</span>
+          <span>個</span>
+        </div>
+        <div class="stat-pill" title="これまでに集めた星の合計">
+          <span class="icon">🌟</span>
+          <span>累計</span>
+          <span class="count" id="headerTotalStarCount">5</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- パンダ先生の応援吹き出しバナー -->
+  <div class="mascot-speech-wrapper">
+    <div class="mascot-speech-card">
+      <div class="mascot-speech-panda">🐼</div>
+      <div class="speech-bubble-text" id="mascotSpeechBubble">
+        ニーハオ！いっしょに楽しく中国語の発音であそぼう！星を集めてガチャを回そう！✨
+      </div>
+    </div>
+  </div>
+
+  <!-- メインナビゲーションタブ -->
+  <nav class="main-nav">
+    <div class="nav-tabs-wrapper">
+      <button class="nav-tab-btn active" data-target="sectionPractice">
+        <span>📚</span> ことばの練習
+      </button>
+      <button class="nav-tab-btn" data-target="sectionTongue">
+        <span>👅</span> 舌の位置ずかん
+      </button>
+      <button class="nav-tab-btn" data-target="sectionGashapon">
+        <span>🎰</span> ごほうびガチャ
+      </button>
+      <button class="nav-tab-btn" data-target="sectionStickers">
+        <span>📖</span> シール図鑑 <span class="nav-badge" id="stickerCountBadge">1/12</span>
+      </button>
+      <button class="nav-tab-btn" data-target="sectionMedals">
+        <span>🏆</span> メダルルーム
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       セクション 1: 発音練習 (Practice)
+  =========================================== -->
+  <main class="app-section active" id="sectionPractice">
+    <!-- カテゴリーピル一覧 -->
+    <div class="category-scroll-container" id="categoryTabsContainer"></div>
+
+    <!-- カテゴリー案内バナー -->
+    <div class="category-banner" id="categoryBanner"></div>
+
+    <!-- 単語カード一覧グリッド -->
+    <div class="words-grid" id="wordListContainer"></div>
+  </main>
+
+  <!-- ==========================================
+       セクション: 舌の位置ずかん (Tongue Position Studio)
+  =========================================== -->
+  <section class="app-section" id="sectionTongue">
+    <div class="text-center" style="margin-bottom: 24px;">
+      <h2 class="section-hero-title">👅 ベロの位置とお口の形ずかん</h2>
+      <p class="section-hero-desc">音がきれいに鳴る「舌の場所」と「お口の形」を見てみよう！タップで切り替えられるよ！</p>
+    </div>
+
+    <!-- スタジオ選択タブ -->
+    <div class="tongue-studio-tabs" id="tongueStudioTabs"></div>
+
+    <!-- スタジオ表示エリア -->
+    <div class="tongue-studio-viewer" id="tongueStudioViewer"></div>
+  </section>
+
+  <!-- ==========================================
+       セクション 2: ごほうびガチャ (Gashapon)
+  =========================================== -->
+  <section class="app-section" id="sectionGashapon">
+    <div class="gashapon-section-container">
+      <h2 class="section-hero-title">🎰 ドキドキ！まほうのガチャマシン</h2>
+      <p class="section-hero-desc">発音練習で集めた「⭐ 星5個」で1回まわせるよ！レアなシールを集めよう！</p>
+
+      <!-- ガチャマシン本体 -->
+      <div class="gashapon-machine-wrapper" id="gashaponMachine">
+        <!-- 透明ガラスドーム（カプセルが入っているところ） -->
+        <div class="gashapon-glass-dome">
+          <div class="gashapon-balls-container">
+            <div class="ball ball-1"></div>
+            <div class="ball ball-2"></div>
+            <div class="ball ball-3"></div>
+            <div class="ball ball-4"></div>
+            <div class="ball ball-5"></div>
+            <div class="ball ball-6"></div>
+            <div class="ball ball-7"></div>
+          </div>
+        </div>
+
+        <!-- 下部コントローラー・レバー -->
+        <div class="gashapon-base-panel">
+          <div class="crank-control-area">
+            <svg class="crank-handle-svg" id="crankHandle" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="#E2E8F0" stroke="#94A3B8" stroke-width="6"/>
+              <circle cx="50" cy="50" r="16" fill="#64748B"/>
+              <!-- レバーハンドルバー -->
+              <rect x="44" y="14" width="12" height="72" rx="6" fill="#F97316"/>
+              <circle cx="50" cy="20" r="12" fill="#EA580C"/>
+              <circle cx="50" cy="80" r="12" fill="#EA580C"/>
+            </svg>
+            <button class="crank-btn" id="crankButton">
+              レバーを回す！ (⭐ 5個)
+            </button>
+          </div>
+
+          <!-- カプセル取り出し口 -->
+          <div class="capsule-exit-hole" id="capsuleExit">
+            <div class="exit-capsule"></div>
+          </div>
+
+          <div class="gashapon-cost-box" id="gashaponCostNotice">
+            持っている星: <strong id="gashaponStarsDisplay">5</strong> 個
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       セクション 3: シール図鑑 (Sticker Album)
+  =========================================== -->
+  <section class="app-section" id="sectionStickers">
+    <div class="album-header text-center">
+      <h2 class="section-hero-title">📖 あつめたシール図鑑</h2>
+      <p class="section-hero-desc">ガチャでゲットしたキャラクターたち！タップするとセリフや豆知識が読めるよ！</p>
+    </div>
+    <div class="sticker-grid" id="stickerGrid"></div>
+  </section>
+
+  <!-- ==========================================
+       セクション 4: メダルルーム (Medal Room)
+  =========================================== -->
+  <section class="app-section" id="sectionMedals">
+    <div class="medals-header text-center">
+      <h2 class="section-hero-title">🏆 がんばりメダルルーム</h2>
+      <p class="section-hero-desc">発音の修行をクリアして、伝説のマスターを目指そう！</p>
+    </div>
+    <div class="medals-list" id="medalsContainer"></div>
+  </section>
+
+  <!-- ==========================================
+       モーダル 1: 単語の発音特訓モーダル
+  =========================================== -->
+  <div class="modal-overlay" id="wordDetailModal">
+    <div class="modal-card modal-card-wide">
+      <button class="modal-close-btn" id="closeModalBtn" title="閉じる">&times;</button>
+
+      <div class="modal-two-columns">
+        <!-- 左カラム：漢字・ピンイン・声調・舌の位置図 -->
+        <div class="modal-col-left">
+          <div class="modal-word-header-compact">
+            <div class="modal-char-pinyin-row">
+              <div class="modal-character" id="modalCharacter">热</div>
+              <div class="modal-pinyin-kana-group">
+                <div class="modal-pinyin" id="modalPinyin">rè</div>
+                <div class="modal-kana-meaning">
+                  <span class="modal-kana" id="modalKana">ルァ</span>
+                  <span class="modal-meaning" id="modalMeaning">暑い / 熱い</span>
+                </div>
+              </div>
+            </div>
+            <!-- 声調カーブSVG図 -->
+            <div id="modalToneDiagram" class="modal-tone-inline"></div>
+          </div>
+
+          <!-- 舌の位置とお口の形イラスト -->
+          <div class="modal-tongue-wrapper">
+            <div class="modal-tongue-header">
+              <span>👅 舌の位置とお口の形イラスト</span>
+            </div>
+            <div id="modalTongueDiagramContainer"></div>
+          </div>
+        </div>
+
+        <!-- 右カラム：発音のコツ＆お手本音声・マイク練習 -->
+        <div class="modal-col-right">
+          <!-- 日本の子供向け発音のコツ -->
+          <div class="modal-tip-box">
+            <div class="modal-tip-title">
+              <span>💡 日本のお友達への発音のコツ</span>
+              <button class="btn-read-tip-voice" id="modalTipVoiceBtn">🔊 ヒントを聞く</button>
+            </div>
+            <p class="modal-tip-text" id="modalTipJa"></p>
+          </div>
+
+          <!-- 例文・面白い豆知識 -->
+          <div class="modal-example-box">
+            <div class="example-title">📝 例文 / 豆知識：</div>
+            <div id="modalExample" class="example-text"></div>
+            <div id="modalFunFact" class="funfact-text"></div>
+          </div>
+
+          <!-- 音声お手本ボタン -->
+          <div class="modal-audio-controls">
+            <button class="modal-btn btn-listen-primary" id="modalPlayBtn">
+              <span>🔊</span> お手本を聞く
+            </button>
+            <button class="modal-btn btn-listen-turtle" id="modalSlowBtn">
+              <span>🐢</span> ゆっくり聞く
+            </button>
+          </div>
+
+          <!-- マイク録音＆判定エリア -->
+          <div class="modal-mic-section">
+            <button class="btn-mic-record" id="modalMicBtn">
+              <span>🎙️</span> マイクで言ってみよう！
+            </button>
+
+            <div class="recognition-status" id="recognitionResultBox">
+              「マイクで言ってみよう！」を押して発音してみてね！🎙️
+            </div>
+
+            <!-- 自己評価ボタン -->
+            <div class="self-check-area">
+              <button class="btn-self-success" id="modalSelfSuccessBtn">
+                ⭐ 上手に声に出して言えたよ！ (+1星)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       モーダル 2: ガチャ当選結果モーダル
+  =========================================== -->
+  <div class="modal-overlay" id="gashaponResultModal">
+    <div class="modal-card" style="text-align: center;">
+      <h2 style="color: #EA580C; font-size: 1.6rem; font-weight: 900;">🎉 ガチャポン大成功！！</h2>
+      <p style="color: #6B7280; font-weight: 700;">カプセルから新しいシールが飛び出したよ！</p>
+
+      <div class="result-card-inner" id="resultStickerCard">
+        <span class="new-badge" id="resultNewBadge">NEW!</span>
+        <div class="sticker-rarity" id="resultStickerRarity" style="position: absolute; top: 14px; right: 14px;">SSR</div>
+        <div class="result-sticker-icon" id="resultStickerIcon">🐼</div>
+        <div class="result-sticker-name" id="resultStickerName">カンフー小パンダ</div>
+        <div class="result-sticker-cn-name" id="resultStickerCnName">功夫小熊猫</div>
+        <div class="result-sticker-quote" id="resultStickerQuote">「アチョー！発音練習、毎日頑張ってるね！」</div>
+        <div class="result-sticker-desc" id="resultStickerDesc">竹林で発音の修行を積んだ無敵のパンダちゃん。</div>
+      </div>
+
+      <button class="crank-btn" id="closeGashaponResultBtn" style="margin-top: 10px; width: 80%;">
+        やったー！受け取る ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       モーダル 3: シール詳細閲覧モーダル
+  =========================================== -->
+  <div class="modal-overlay" id="stickerDetailModal">
+    <div class="modal-card" style="text-align: center;">
+      <button class="modal-close-btn" id="closeStickerDetailBtn">&times;</button>
+      <div class="result-card-inner" id="detailStickerCard">
+        <div class="sticker-rarity" id="detailStickerRarity" style="position: absolute; top: 14px; right: 14px;">SSR</div>
+        <div class="result-sticker-icon" id="detailStickerIcon">🐼</div>
+        <div class="result-sticker-name" id="detailStickerName">カンフー小パンダ</div>
+        <div class="result-sticker-cn-name" id="detailStickerCnName">功夫小熊猫</div>
+        <div class="result-sticker-quote" id="detailStickerQuote"></div>
+        <div class="result-sticker-desc" id="detailStickerDesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スクリプトの読み込み順序 -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/tongue_diagrams.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
