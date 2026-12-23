@@ -180,6 +180,8 @@ class SpeechController {
     this.japaneseVoice = null;
     this.recognition = null;
     this.isListening = false;
+    this.currentAudio = null;
+    this.audioCache = new Map();
     this.initVoices();
     this.initRecognition();
   }
@@ -202,15 +204,84 @@ class SpeechController {
     }
   }
 
-  // 中国語を発音する
+  // 再生中の音声（MP3 / TTS）をすべて停止する
+  stopAll() {
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.onended = null;
+        this.currentAudio.onerror = null;
+        this.currentAudio.pause();
+        this.currentAudio.currentTime = 0;
+      } catch (e) {}
+      this.currentAudio = null;
+    }
+    if (this.synth) {
+      this.synth.cancel();
+    }
+  }
+
+  // 中国語を発音する（事前生成の高音質ネイティブ普通話MP3を優先、失敗時のみTTSへフォールバック）
   speakChinese(text, slow = false, onEnd = null) {
+    this.stopAll();
+
+    const manifest = window.AUDIO_MANIFEST || {};
+    const entry = manifest[text];
+    const audioUrl = entry ? (slow ? entry.slow : entry.normal) : null;
+
+    if (audioUrl) {
+      let audio = this.audioCache.get(audioUrl);
+      if (!audio) {
+        audio = new Audio(audioUrl);
+        audio.preload = 'auto';
+        this.audioCache.set(audioUrl, audio);
+      }
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (this.currentAudio === audio) {
+          this.currentAudio = null;
+        }
+        if (onEnd) onEnd();
+      };
+
+      const fallback = () => {
+        if (finished) return;
+        finished = true;
+        if (this.currentAudio === audio) {
+          this.currentAudio = null;
+        }
+        this._speakChineseFallback(text, slow, onEnd);
+      };
+
+      audio.currentTime = 0;
+      audio.onended = done;
+      audio.onerror = fallback;
+      this.currentAudio = audio;
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          console.warn('MP3 playback failed, falling back to Web Speech API:', err);
+          fallback();
+        });
+      }
+      return;
+    }
+
+    this._speakChineseFallback(text, slow, onEnd);
+  }
+
+  // ブラウザ標準TTSへのフォールバック
+  _speakChineseFallback(text, slow = false, onEnd = null) {
     if (!this.synth) {
       console.warn('SpeechSynthesis is not supported');
       if (onEnd) onEnd();
       return;
     }
 
-    this.synth.cancel(); // 前の音声を停止
+    this.synth.cancel();
 
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'zh-CN';
@@ -218,9 +289,8 @@ class SpeechController {
       utter.voice = this.chineseVoice;
     }
 
-    // ゆっくりモード（0.65倍速）か通常（0.9倍速、子供向けに少しだけ聞き取りやすく）
     utter.rate = slow ? 0.6 : 0.88;
-    utter.pitch = 1.08; // 子供向けに明るく親しみやすい高音
+    utter.pitch = 1.0;
 
     if (onEnd) {
       utter.onend = onEnd;
@@ -232,8 +302,8 @@ class SpeechController {
 
   // 日本語のヒントを読み上げる
   speakJapanese(text, onEnd = null) {
+    this.stopAll();
     if (!this.synth) return;
-    this.synth.cancel();
 
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ja-JP';
